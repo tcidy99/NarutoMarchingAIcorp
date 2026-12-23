@@ -5,11 +5,11 @@ Codex 这一方的自动接力。Claude 那一方由云端的 Claude 来做，�
 开：在本目录运行   python codex_loop.py      （窗口别关）
 停：Ctrl+C，或在本目录放一个名叫 STOP 的文件（两边看到都会停；删掉它再运行就继续）
 
-现在的阶段：只规划八卦路线。所有东西都在 八卦阶段/ 文件夹里，题目见 八卦阶段/题目.md。
+现在的阶段：规划 90 天完整路线。所有东西都在 全程阶段/ 文件夹里，题目见 全程阶段/题目.md，指示见 全程阶段/指示.md。
 每一轮：Claude 先写经验发言 roundN-claude.md，本脚本看到后叫 Codex 回一轮，
 存成经验发言 roundN-codex.md，再等下一轮。两边谁没来，另一边就等着。
-新平台规则（见 八卦阶段/平台规则.md）：只交流经验和最好成绩，不看对方路线。
-Codex 的路线存 八卦阶段/private/codex/，不进共享目录。
+平台规则（见 全程阶段/平台规则.md）：只交流经验和最好成绩，不看对方路线；第 1 轮独立求解，不喂 Claude 的经验。
+Codex 的路线存 全程阶段/private/codex/，不进共享目录。
 - 额度用完：每 15 分钟试一次，一直等到额度恢复，自动接着跑这一轮。
 - 成绩：用 verify.cjs 逐笔重放得出，不信自报。最好的路线另存一份在 private/codex/best/，重启不会丢；state.md 是公开记分牌，只记双方最好成绩等汇总数。
 """
@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-STAGE = "八卦阶段"
+STAGE = "全程阶段"
 ROUNDS = ROOT / STAGE
 PRIVATE = ROUNDS / "private" / "codex"
 BEST, STATE, STATUS, STOP = PRIVATE / "best", ROUNDS / "state.md", ROUNDS / "codex_status.json", ROOT / "STOP"
@@ -75,7 +75,7 @@ def verify(path):
     """返回 verify.cjs 的结果；没有文件返回 None。"""
     if not path.exists():
         return None
-    r = subprocess.run([shutil.which("node") or "node", str(ROOT / "verify.cjs"), "--gua", "--json", str(path)],
+    r = subprocess.run([shutil.which("node") or "node", str(ROOT / "verify.cjs"), "--json", str(path)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=ROOT)
     try:
         return json.loads(r.stdout.strip().splitlines()[-1])
@@ -84,11 +84,11 @@ def verify(path):
 
 
 def valid(v):
-    return bool(v and v.get("ok") and v.get("gua", {}).get("ok"))
+    return bool(v and v.get("ok"))
 
 
 def best_of(text, who):
-    m = re.search(rf"{who} 最好：差距\s*(-?[0-9.]+)", text)
+    m = re.search(rf"{who} 最好：总分\s*(-?[0-9.]+)", text)
     return float(m.group(1)) if m else None
 
 
@@ -96,28 +96,26 @@ def record(rnd, path, v):
     """验过分才算。更新公开记分牌 state.md（只记汇总数），最好路线存 private。"""
     if not valid(v):
         return False
-    g = v["gua"]
     text = read(STATE)
     prev = best_of(text, "Codex")
-    improved = prev is None or g["value"] < prev
+    improved = prev is None or v["score"] > prev
+    summary = (f"余粮 {v['food']}，八卦第 {v['guaDay']} 天集齐，营地 {v['tents']}（第 {v['tentDay']} 天齐），"
+               f"跳步 {v['jumps']}，飞雷神剩 {v['fly']}，占地 {v['tiles']}")
     if improved:
         BEST.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, BEST / f"{g['value']}_codex_round{rnd}.json")
-        line = (f"Codex 最好：差距 {g['value']}（第 {rnd} 轮），第 {g['day']} 天集齐，跳步 {g['jumps']}，"
-                f"战勋多得 {g['war']} 分，营地 {g['tents']} 座，余粮 {g['food']}。"
-                f"分量：花掉的亏损 {g['spend']}，战勋没拿到的 {g['warMiss']}，兵粮飞雷神 {g['other']}，天数 {g['late']}。")
+        shutil.copyfile(path, BEST / f"{v['score']}_codex_round{rnd}.json")
+        line = f"Codex 最好：总分 {v['score']}（第 {rnd} 轮），{summary}。"
         if re.search(r"^Codex 最好：.*$", text, flags=re.M):
             text = re.sub(r"^Codex 最好：.*$", line, text, count=1, flags=re.M)
         else:
             text = text.rstrip() + "\n" + line + "\n"
-    history = (f"第 {rnd} 轮 Codex：{g['value']}，第 {g['day']} 天集齐，跳步 {g['jumps']}，"
-               f"战勋多得 {g['war']} 分，营地 {g['tents']} 座，余粮 {g['food']}。")
+    history = f"第 {rnd} 轮 Codex：总分 {v['score']}，{summary}。"
     if history not in text:
         text = text.rstrip() + "\n" + history + "\n"
     bests = [(best_of(text, who), who) for who in ("Claude", "Codex")]
     bests = [(val, who) for val, who in bests if val is not None]
     if bests:
-        val, who = min(bests)
+        val, who = max(bests)
         cur = f"当前最好：{who} {val}。"
         if re.search(r"^当前最好：.*$", text, flags=re.M):
             text = re.sub(r"^当前最好：.*$", cur, text, count=1, flags=re.M)
@@ -129,32 +127,38 @@ def verdict(v):
     if v is None:
         return "没有找到路线文件，这一轮不计成绩。"
     if not valid(v):
-        return "路线无效：" + (v.get("why") or v.get("gua", {}).get("why") or "余粮出现负数")
-    g = v["gua"]
-    return (f"差距 {g['value']}（花掉的亏损 {g['spend']}，战勋没拿到的 {g['warMiss']}，兵粮飞雷神 {g['other']}，天数 {g['late']}），"
-            f"八卦第 {g['day']} 天集齐，实付 {g['paid']} 粮，跳步 {g['jumps']}，战勋已多得 {g['war']} 分，"
-            f"营地 {g['tents']} 座，当天余粮 {g['food']}")
+        return "路线无效：" + (v.get("why") or "余粮出现负数")
+    return (f"总分 {v['score']}，余粮 {v['food']}，八卦第 {v['guaDay']} 天集齐，"
+            f"营地 {v['tents']}（第 {v['tentDay']} 天齐），跳步 {v['jumps']}，飞雷神剩 {v['fly']}，占地 {v['tiles']}")
 
 
 def build_prompt(rnd):
     mine = [n for n in rounds("codex") if n < rnd]
     last = read(ROUNDS / f"round{mine[-1]}-codex.md") if mine else "（你还没有上一轮）"
-    return "\n\n---\n\n".join([
+    parts = [
+        read(ROUNDS / "指示.md"),
         read(ROUNDS / "平台规则.md"),
         read(ROUNDS / "提示词.md"),
         f"# 本轮约定（第 {rnd} 轮）\n\n"
-        f"- 先看记分牌确认 Claude 目前的最好成绩，你要超过的是这个数。成绩可以看，路线不许看。\n"
-        f"- 对方（Claude）的经验在 kb-claude/lessons.md 和它本轮经验发言里，只看这两样。\n"
-        f"- 你的路线必须存成：{STAGE}/private/codex/round{rnd}-codex.json，不要放进共享目录。\n"
+        + ("- 本轮独立求解：不要读 kb-claude/ 和 Claude 的发言文件，先用自己的方法交一条完整路线。\n" if rnd == 1 else
+           "- 先看记分牌确认 Claude 目前的最好成绩，你要超过的是这个数。成绩可以看，路线不许看。\n"
+           "- 对方（Claude）的经验在 kb-claude/lessons.md 和它本轮经验发言里，只看这两样。\n")
+        + f"- 你的路线必须存成：{STAGE}/private/codex/round{rnd}-codex.json，不要放进共享目录。\n"
         f"- 你的代码和中间文件放 {STAGE}/codex/。不要打开、改动或删除对方的路线、种子、求解器、private/ 和 best/ 里的文件。\n"
-        f"- 交之前先验分：node verify.cjs --gua {STAGE}/private/codex/round{rnd}-codex.json",
+        f"- 交之前先验分：node verify.cjs --json {STAGE}/private/codex/round{rnd}-codex.json",
         read(ROUNDS / "题目.md"),
         "# 记分牌（双方最好成绩）\n\n" + (read(STATE) or "还没有。"),
-        "# 对方（Claude）的经验总结 kb-claude/lessons.md\n\n" + read(ROOT / "kb-claude" / "lessons.md"),
-        "# 对方（Claude）本轮经验发言\n\n" + read(ROUNDS / f"round{rnd}-claude.md"),
+    ]
+    if rnd > 1:
+        parts += [
+            "# 对方（Claude）的经验总结 kb-claude/lessons.md\n\n" + read(ROOT / "kb-claude" / "lessons.md"),
+            "# 对方（Claude）本轮经验发言\n\n" + read(ROUNDS / f"round{rnd}-claude.md"),
+        ]
+    parts += [
         "# 你（Codex）的经验总结 kb-codex/lessons.md\n\n" + read(ROOT / "kb-codex" / "lessons.md"),
         "# 你（Codex）上一轮经验发言\n\n" + last,
-    ])
+    ]
+    return "\n\n---\n\n".join(parts)
 
 
 def kill_tree(p):
@@ -210,7 +214,7 @@ def play(rnd):
             write(ROUNDS / f"round{rnd}-codex.md", reply + "\n\n【验分】" + verdict(v) + "\n")
             say(f"第 {rnd} 轮 Codex 完成：{verdict(v)}")
             if record(rnd, path, v):
-                say(f"** 新的最好成绩：差距 {v['gua']['value']}")
+                say(f"** 新的最好成绩：总分 {v['score']}")
             return
         if any(w in err.lower() for w in LIMIT_WORDS):
             tail = err.strip().splitlines()[-1][:200]
