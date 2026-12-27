@@ -1,0 +1,149 @@
+{
+  "checkpoints": [
+    {
+      "label": "round4",
+      "clicks": 658,
+      "blocks": 171,
+      "peakClicks": 23,
+      "peakJumps": 29
+    },
+    {
+      "label": "split",
+      "clicks": 661,
+      "blocks": 176,
+      "peakClicks": 22,
+      "peakJumps": 12
+    },
+    {
+      "label": "paths",
+      "clicks": 573,
+      "blocks": 176,
+      "peakClicks": 19,
+      "peakJumps": 12
+    },
+    {
+      "label": "dates",
+      "clicks": 539,
+      "blocks": 136,
+      "peakClicks": 19,
+      "peakJumps": 12
+    },
+    {
+      "label": "paths2",
+      "clicks": 528,
+      "blocks": 136,
+      "peakClicks": 19,
+      "peakJumps": 12
+    },
+    {
+      "label": "dates2",
+      "clicks": 528,
+      "blocks": 136,
+      "peakClicks": 19,
+      "peakJumps": 12
+    },
+    {
+      "label": "spread",
+      "clicks": 520,
+      "blocks": 126,
+      "peakClicks": 16,
+      "peakJumps": 12
+    },
+    {
+      "label": "paths3",
+      "clicks": 513,
+      "blocks": 126,
+      "peakClicks": 16,
+      "peakJumps": 12
+    },
+    {
+      "label": "final",
+      "clicks": 513,
+      "blocks": 125,
+      "peakClicks": 16,
+      "peakJumps": 12
+    }
+  ],
+  "discount": 1276,
+  "tentPenalty": 200,
+  "rawClicks": 1241,
+  "rawBlocks": 126,
+  "blocks": 125,
+  "result": {
+    "ok": true,
+    "score": 67077,
+    "food": 0,
+    "guaDay": 12,
+    "tents": "15/15",
+    "tentDay": 21,
+    "jumps": 160,
+    "fly": 0,
+    "tiles": 1086,
+    "claimed": 67077,
+    "gua": {
+      "ok": false,
+      "value": 9146.6,
+      "day": 0,
+      "spend": 4036,
+      "warMiss": 4030.6,
+      "other": 1720,
+      "late": -640,
+      "paid": 15400,
+      "jumps": 56,
+      "jumpFood": 560,
+      "low": 448,
+      "war": 718,
+      "tents": 3,
+      "portals": 1,
+      "tiles": 101,
+      "left": {
+        "战勋": 0,
+        "兵粮": 0,
+        "飞雷神": 0
+      },
+      "food": null,
+      "why": "第 10 天结束时还差 2 个八卦"
+    },
+    "same": true
+  },
+  "stats": {
+    "pre": 64,
+    "post": 96,
+    "lastTen": 63,
+    "during": 68,
+    "jumpFood": 1408,
+    "foodPre": 17460
+  },
+  "clicks": 513,
+  "peakJumps": 12,
+  "counts": {
+    "1": "8/117",
+    "2": "65/192",
+    "3": "204/323",
+    "4": "248/248",
+    "5": "224/224",
+    "6": "195/195",
+    "T2": "47/64",
+    "T3": "4/4",
+    "T4": "3/3",
+    "T5": "3/3",
+    "T6": "1/1",
+    "B": "2/2",
+    "b": "2/2",
+    "L": "3/3",
+    "G": "3/3",
+    "g": "5/5",
+    "T": "15/15",
+    "B3": "2/2",
+    "Z2": "2/2",
+    "M": "32/40",
+    "X1": "1/2"
+  },
+  "bonus": 2312,
+  "high": 10,
+  "flights": 3,
+  "by14": 11,
+  "minFood": 0,
+  "maxFood": 6290,
+  "totalFood": 149200
+}

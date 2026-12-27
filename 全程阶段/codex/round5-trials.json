@@ -1,0 +1,206 @@
+{
+  "replayed": {
+    "old": {
+      "score": 66997,
+      "food": 0,
+      "jumps": 151,
+      "jumpFood": 1262,
+      "guaDay": 10,
+      "tentDay": 21,
+      "tiles": 1085,
+      "bossDay": 3,
+      "bossBonus": 400,
+      "bonus": 2322,
+      "discount": 1136,
+      "tentPenalty": 250
+    },
+    "oldRefined": {
+      "score": 67007,
+      "food": 8,
+      "jumps": 153,
+      "jumpFood": 1280,
+      "guaDay": 10,
+      "tentDay": 21,
+      "tiles": 1085,
+      "bossDay": 3,
+      "bossBonus": 400,
+      "bonus": 2322,
+      "discount": 1136,
+      "tentPenalty": 250
+    },
+    "earlyA": {
+      "score": 66992,
+      "food": 26,
+      "jumps": 151,
+      "jumpFood": 1262,
+      "guaDay": 10,
+      "tentDay": 21,
+      "tiles": 1082,
+      "bossDay": 3,
+      "bossBonus": 400,
+      "bonus": 2322,
+      "discount": 1128,
+      "tentPenalty": 200
+    },
+    "earlyA1": {
+      "score": 67052,
+      "food": 2,
+      "jumps": 145,
+      "jumpFood": 1214,
+      "guaDay": 10,
+      "tentDay": 21,
+      "tiles": 1084,
+      "bossDay": 3,
+      "bossBonus": 400,
+      "bonus": 2322,
+      "discount": 1200,
+      "tentPenalty": 200
+    },
+    "earlyA2": {
+      "score": 67057,
+      "food": 2,
+      "jumps": 144,
+      "jumpFood": 1206,
+      "guaDay": 10,
+      "tentDay": 21,
+      "tiles": 1084,
+      "bossDay": 3,
+      "bossBonus": 400,
+      "bonus": 2322,
+      "discount": 1200,
+      "tentPenalty": 200
+    },
+    "earlyB": {
+      "score": 67010,
+      "food": 10,
+      "jumps": 153,
+      "jumpFood": 1278,
+      "guaDay": 10,
+      "tentDay": 21,
+      "tiles": 1078,
+      "bossDay": 3,
+      "bossBonus": 400,
+      "bonus": 2320,
+      "discount": 1120,
+      "tentPenalty": 200
+    },
+    "earlyB1": {
+      "score": 67052,
+      "food": 6,
+      "jumps": 146,
+      "jumpFood": 1222,
+      "guaDay": 10,
+      "tentDay": 21,
+      "tiles": 1080,
+      "bossDay": 3,
+      "bossBonus": 400,
+      "bonus": 2322,
+      "discount": 1164,
+      "tentPenalty": 200
+    },
+    "earlyB2BeforeTrade": {
+      "score": 67034,
+      "food": 90,
+      "jumps": 145,
+      "jumpFood": 1214,
+      "guaDay": 10,
+      "tentDay": 21,
+      "tiles": 1079,
+      "bossDay": 3,
+      "bossBonus": 400,
+      "bonus": 2324,
+      "discount": 1176,
+      "tentPenalty": 200
+    },
+    "earlyB2": {
+      "score": 67064,
+      "food": 2,
+      "jumps": 145,
+      "jumpFood": 1214,
+      "guaDay": 10,
+      "tentDay": 21,
+      "tiles": 1080,
+      "bossDay": 3,
+      "bossBonus": 400,
+      "bonus": 2324,
+      "discount": 1176,
+      "tentPenalty": 200
+    },
+    "late": {
+      "score": 67014,
+      "food": 26,
+      "jumps": 177,
+      "jumpFood": 1544,
+      "guaDay": 12,
+      "tentDay": 19,
+      "tiles": 1081,
+      "bossDay": 90,
+      "bossBonus": 400,
+      "bonus": 2314,
+      "discount": 1236,
+      "tentPenalty": 150
+    },
+    "late1": {
+      "score": 67056,
+      "food": 14,
+      "jumps": 169,
+      "jumpFood": 1480,
+      "guaDay": 12,
+      "tentDay": 21,
+      "tiles": 1083,
+      "bossDay": 89,
+      "bossBonus": 400,
+      "bonus": 2316,
+      "discount": 1240,
+      "tentPenalty": 150
+    }
+  },
+  "model": {
+    "flights": [
+      {
+        "extra": 0,
+        "count": 420000,
+        "credit": 292,
+        "lateSavings": 0,
+        "prefixCost": 0,
+        "net": 0,
+        "day": 90,
+        "jumps": 160,
+        "jumpFood": 1408,
+        "discount": 1276
+      },
+      {
+        "extra": 1,
+        "count": 1888320,
+        "credit": 564,
+        "lateSavings": 272,
+        "prefixCost": 350,
+        "net": -78,
+        "day": 91,
+        "jumps": 161,
+        "jumpFood": 1476,
+        "discount": 1276
+      }
+    ],
+    "swap": {
+      "trials": 480,
+      "complete": 480,
+      "feasible": 0,
+      "improved": 0,
+      "fewerJumps": 0,
+      "best": null
+    },
+    "omit": {
+      "trials": 51,
+      "complete": 18,
+      "feasible": 13,
+      "improved": 0,
+      "fewerJumps": 0,
+      "best": {
+        "score": 67037,
+        "food": 120,
+        "jumps": 160
+      }
+    }
+  }
+}
