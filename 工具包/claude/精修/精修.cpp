@@ -2,9 +2,9 @@
 #include <cstring>
 struct It{int8_t t,m;int16_t h;};
 struct Tm{int16_t pos;int8_t bank,x,b,z,on;};
-struct S0{uint8_t own[N];int food,score,jumps,late;int8_t G,fly,day,merch;Tm T[3];int16_t miss;uint64_t hs;};
+struct S0{uint8_t own[N];int food,score,jumps,late;int8_t G,fly,day,merch;Tm T[3];int16_t miss;int pen;uint64_t hs;};
 struct Act{int d,t,k,h,tp;};
-uint64_t ZB[N];bool must[N];int nmust=0;int BIG=0,XF=0,DL=90;double W=45.0/136,LQ=140;
+uint64_t ZB[N];int PN[N];bool must[N];int nmust=0;int BIG=0,XF=0,DL=90;double W=45.0/136,LQ=140;
 struct Sim{ S0 s; int st[N],par[N],tk=0,q[N]; vector<Act>*lg=nullptr; int path[400],pn;
  bool g(){return s.G==8;}
  uint64_t key(){uint64_t x=s.hs+s.fly*0x9E37ull;for(auto&t:s.T)x=(x^(uint64_t)(t.pos*4096+t.x*256+t.b*16+t.z+t.on*7777))*0x9E3779B97F4A7C15ull;return x;}
@@ -25,24 +25,24 @@ struct Sim{ S0 s; int st[N],par[N],tk=0,q[N]; vector<Act>*lg=nullptr; int path[4
   bool fl=it.m==1, settle=t.pos==h;
   if(!settle&&!s.own[t.pos])return false;
   if(fl){ if(s.fly<=0||!flyOK(t.pos,h))return false; }
-  else if(!settle){ if(!route(t.pos,h))return false; int jc; int n=pn; static int pp[400]; memcpy(pp,path,n*sizeof(int)); for(int i=0;i<n;i++){ jc=g()?8:10; if(!pay(jc))return false; s.jumps++; t.pos=pp[i]; if(TY[pp[i]]==PT){if(t.b>0)t.b--;if(t.z>0)t.z--;} if(lg)lg->push_back({s.day,it.t,0,pp[i],0}); } }
+  else if(!settle){ if(!route(t.pos,h))return false; int jc; int n=pn; static int pp[400]; memcpy(pp,path,n*sizeof(int)); for(int i=0;i<n;i++){ jc=g()?8:10; if(!pay(jc))return false; s.jumps++; s.pen+=PN[pp[i]]; t.pos=pp[i]; if(TY[pp[i]]==PT){if(t.b>0)t.b--;if(t.z>0)t.z--;} if(lg)lg->push_back({s.day,it.t,0,pp[i],0}); } }
   int stp=ST[h]; if(!(t.x>0&&!fl)) while(stp>0&&t.bank<stp)if(!next())return false;
   if(s.day==1&&TY[h]==MC&&s.merch>=1&&!settle)return false;
   for(;;){ bool gg=g(); int rf=rawFood(h,s.day); int c=(fl||settle?0:(gg?40:50))+(rf<0?rf:(int)lround(rf*(1-(t.b>0?.4:0)-(gg?.2:0)))); if(s.food>=c){s.food-=c;break;} if(!next())return false; }
   int a=t.z>0?(AW[h]*14+5)/10:AW[h]; s.score+=a; if(t.z>0)t.z--; if(t.b>0&&!T_)t.b--; if(!fl&&t.x>0){t.x--;stp=0;} t.bank=min(18,t.bank-stp);
-  s.own[h]=1; s.hs^=ZB[h]; if(TY[h]==SG||TY[h]==BG)s.G++; if(TY[h]==BB)s.fly++; if(fl)s.fly--; if(s.day==1&&TY[h]==MC&&!settle)s.merch++; if(must[h])s.miss--; if(T_)s.late+=tentFood(1)-tentFood(s.day);
+  s.own[h]=1; s.pen+=PN[h]; s.hs^=ZB[h]; if(TY[h]==SG||TY[h]==BG)s.G++; if(TY[h]==BB)s.fly++; if(fl)s.fly--; if(s.day==1&&TY[h]==MC&&!settle)s.merch++; if(must[h])s.miss--; if(T_)s.late+=tentFood(1)-tentFood(s.day);
   t.pos=h; if(TY[h]==PT){s.own[PR[h]]=1;if(t.b>0)t.b--;if(t.z>0)t.z--;} else grant(t,h);
   if(lg)lg->push_back({s.day,it.t,fl?1:settle?4:0,h,0}); return true; }
  void init(){ memset(&s,0,sizeof s); s.own[ORG]=1;s.food=6800+XF;s.fly=1;s.day=1;s.T[0]={ORG,6,0,0,0,1}; s.miss=nmust; }
- double val(){ int f=s.food+1600*(90-s.day); return s.score+W*min((double)f,LQ)+W*.75*max(0.0,f-LQ)-400.0*s.miss-(s.T[1].on&&s.T[2].on?0:5000); }
- double raw(){return s.score+W*(s.food+1600*(90-s.day))-400.0*s.miss;}
+ double val(){ int f=s.food+1600*(90-s.day)-s.pen; return s.score+W*min((double)f,LQ)+W*.75*max(0.0,f-LQ)-400.0*s.miss-(s.T[1].on&&s.T[2].on?0:5000); }
+ double raw(){return s.score+W*(s.food+1600*(90-s.day)-s.pen)-400.0*s.miss;}
  int left(){return s.food+1600*(90-s.day);}
 };
 const int CK=48; vector<S0> ck; vector<char> done; vector<double> Bw; vector<uint64_t> Bh; int BN=0,BSc=0,BM=0; double BV=0,BF=0; vector<int> Bs,Jp;
 double evalFrom(Sim&S,const vector<It>&L,int from,bool keep,vector<char>*dn=nullptr){ int c=min(from/CK,(int)ck.size()-1); if(c<0){S.init();c=0; if(keep){ck.clear();ck.push_back(S.s);} } else S.s=ck[c]; if(keep)ck.resize(c+1); if(dn)dn->resize(L.size());
  if(keep){Bw.resize(L.size()+1);Bh.resize(L.size()+1);Bs.resize(L.size()+1);BN=L.size();}
  if(keep){while(!Jp.empty()&&Jp.back()>=c*CK)Jp.pop_back();}
- for(int i=c*CK;i<(int)L.size();i++){ if(keep){Bw[i]=S.raw();Bs[i]=S.s.score;Bh[i]=S.key();} if(keep&&i>c*CK&&i%CK==0)ck.push_back(S.s); int j0=S.s.jumps; bool r=S.step(L[i]); if(keep&&S.s.jumps>j0){Jp.push_back(i);} if(dn)(*dn)[i]=r; } double v=S.val(); if(keep){BV=v;BSc=S.s.score;BF=S.left();BM=S.s.miss;} return v; }
+ for(int i=c*CK;i<(int)L.size();i++){ if(keep){Bw[i]=S.raw();Bs[i]=S.s.score;Bh[i]=S.key();} if(keep&&i>c*CK&&i%CK==0)ck.push_back(S.s); int j0=S.s.jumps; bool r=S.step(L[i]); if(keep&&S.s.jumps>j0){Jp.push_back(i);} if(dn)(*dn)[i]=r; } double v=S.val(); if(keep){BV=v;BSc=S.s.score;BF=S.left()-S.s.pen;BM=S.s.miss;} return v; }
 // 快算：改动之后局面和原路线一样了就直接加差额；明显变差就早停
 double quick(Sim&S,const vector<It>&X,int lo,int hi,double thr){ int c=min(lo/CK,(int)ck.size()-1); S.s=ck[c]; int off=BN-(int)X.size(); for(int i=c*CK;i<(int)X.size();i++){ if(i>hi){ int j=i+off; if(j>=0&&j<BN){ double d=S.raw()-Bw[j]; if(S.key()==Bh[j]){double f=BF+(d-(S.s.score-Bs[j]))/W; return BSc+(S.s.score-Bs[j])+W*min(f,LQ)+W*.75*max(0.0,f-LQ)-400.0*BM;} if(d<thr-60)return -1e9; } } S.step(X[i]); } return S.val(); }
 vector<It> load(const char*f){FILE*p=fopen(f,"r");int n;fscanf(p,"%d",&n);vector<It>L(n);for(auto&x:L){int a,b,c;fscanf(p,"%d%d%d",&a,&b,&c);x={(int8_t)a,(int8_t)c,(int16_t)b};}fclose(p);return L;}
@@ -57,11 +57,14 @@ int main(int c,char**v){ loadMap(); {Rng z(77);for(auto&x:ZB)x=((uint64_t)z.u()<
      for(int e=0;e<(TY[L[i].h]==PT?2:1);e++){int u=e?PR[L[i].h]:L[i].h; for(int z=0;z<nn[u];z++){int g=nb[u][z]; if(must[g]||TY[g]==PT||g==ORG)continue; bool has=false;for(auto&x:L)if(x.h==g){has=true;break;} if(has)continue; vector<It>X=L;X.insert(X.begin()+i+1,{L[i].t,0,(int16_t)g}); evalFrom(S,X,i,false); if(S.s.miss)continue; int ds=S.s.score-bs,df=S.left()-bf; if(ds<=0)continue; auto q=bi.find(g); double w=ds+W*df; if(q==bi.end()||w>q->second.ds+W*q->second.df)bi[g]={1,i,g,L[i].t,ds,df};}} }
    for(auto&x:bi)A.push_back(x.second); sort(A.begin(),A.end(),[](const Op&a,const Op&b){return a.ds+W*a.df>b.ds+W*b.df;}); sort(D.begin(),D.end(),[](const Op&a,const Op&b){return a.ds+W*a.df>b.ds+W*b.df;}); if(A.size()>60)A.resize(60); if(D.size()>90)D.resize(90);
    bs=bs0;bf=bf0; XF=0; DL=90; evalFrom(S,L,0,true); printf("去%zu 补%zu\n",D.size(),A.size()); if(A.empty()||D.empty())break;
-   map<vector<int>,int> C; for(int q=0;q<6000000;q++){ int nd=r.n(5),na=1+r.n(5),ds=0,f=bf; vector<int> id; bool ok=true; for(int x=0;x<nd;x++){int k=D.size()*r.f()*r.f();ds+=D[k].ds;f+=D[k].df;id.push_back(k);} for(int x=0;x<na;x++){int k=A.size()*r.f()*r.f();ds+=A[k].ds;f+=A[k].df;id.push_back(1000+k);} if(f<0||ds<=0)continue; sort(id.begin(),id.end()); if(unique(id.begin(),id.end())!=id.end())continue; if(C.size()<200000||ds>20)C[id]=ds; }
+   map<vector<int>,int> C; for(int q=0;q<12000000;q++){ int nd=r.n(9),na=1+r.n(9),ds=0,f=bf; vector<int> id; bool ok=true; for(int x=0;x<nd;x++){int k=D.size()*r.f()*r.f();ds+=D[k].ds;f+=D[k].df;id.push_back(k);} for(int x=0;x<na;x++){int k=A.size()*r.f()*r.f();ds+=A[k].ds;f+=A[k].df;id.push_back(1000+k);} if(f<0||ds<=0)continue; sort(id.begin(),id.end()); if(unique(id.begin(),id.end())!=id.end())continue; if(C.size()<200000||ds>20)C[id]=ds; }
    vector<pair<int,vector<int>>> O; for(auto&x:C)O.push_back({x.second,x.first}); sort(O.rbegin(),O.rend()); int bg=0; vector<It> BX; int tr=0; int nf=0; for(auto&o:O){ if(o.first<=bg||++tr>30000)break; vector<pair<int,Op>> e; for(int k:o.second){Op&p=k>=1000?A[k-1000]:D[k]; e.push_back({p.i,p});} sort(e.begin(),e.end(),[](auto&a,auto&b){return a.first!=b.first?a.first>b.first:a.second.k>b.second.k;}); vector<It>X=L; for(auto&p:e){ if(p.second.k)X.insert(X.begin()+p.first+1,{(int8_t)p.second.t,0,(int16_t)p.second.h}); else X.erase(X.begin()+p.first); } evalFrom(S,X,e.back().first,false); if(S.s.miss&&nf<6&&o.first>=20){ char b[99];sprintf(b,"%s.f%d",v[2],nf++);save(X,b);} if(!S.s.miss&&S.left()>=0&&S.s.score-bs>bg){bg=S.s.score-bs;BX=X;} }
    printf("第%d遍 去%zu 补%zu 组合%zu 涨 %d\n",round,D.size(),A.size(),O.size(),bg); if(!bg)break; L=BX; evalFrom(S,L,0,true); printf(" -> 分 %d 余 %d 跳 %d 缺 %d\n",S.s.score,S.left(),S.s.jumps,S.s.miss); } save(L,v[2]); return 0; }
  if(getenv("BIG"))BIG=atoi(getenv("BIG")); if(getenv("LQ"))LQ=atof(getenv("LQ")); int seed=atoi(v[3]); double sec=atof(v[4]),Ta=c>5?atof(v[5]):6,Tb=c>6?atof(v[6]):.05; Rng r(seed); vector<It> best=L; double bv=cur; int bs=0; auto t0=chrono::steady_clock::now(); long it=0,ac=0; double T=Ta,lp=0;
- vector<It> X; while(true){ if((it&63)==0){double e=chrono::duration<double>(chrono::steady_clock::now()-t0).count(); if(e>sec)break; T=Ta*pow(Tb/Ta,e/sec); if(e-lp>sec/8){lp=e;printf("%.0fs it %ld 接受 %ld cur %.1f best %.1f\n",e,it,ac,cur,bv);fflush(stdout);} } it++;
+ int PM=getenv("PEN")?atoi(getenv("PEN")):0; bool pon=false; double ps=.45; if(PM){ // 挑几处跳步，把一段里踩过的旧地加价
+  int nj=1+r.n(4); for(int q=0;q<nj&&!Jp.empty();q++){ int i=Jp[r.n(Jp.size())]; Sim Z; Z.init(); int lastp=0; vector<int> hs; for(int k=0;k<=i;k++){ vector<Act> A; if(k==i)Z.lg=&A; Z.step(L[k]); if(k==i)for(auto&a:A)if(a.k==0&&a.h!=L[i].h)hs.push_back(a.h); } for(int h:hs){PN[h]=PM/2+r.n(PM);} }
+  pon=true; cur=evalFrom(S,L,0,true); }
+ vector<It> X; while(true){ if(pon&&chrono::duration<double>(chrono::steady_clock::now()-t0).count()>sec*ps){ pon=false; memset(PN,0,sizeof PN); cur=evalFrom(S,L,0,true); if(cur>bv){bv=cur;best=L;} } if((it&63)==0){double e=chrono::duration<double>(chrono::steady_clock::now()-t0).count(); if(e>sec)break; T=PM?(e<sec*ps?Ta*pow(.35,e/(sec*ps)):Ta*.7*pow(Tb/(Ta*.7),(e-sec*ps)/(sec*(1-ps)))):Ta*pow(Tb/Ta,e/sec); if(e-lp>sec/8){lp=e;printf("%.0fs it %ld 接受 %ld cur %.1f best %.1f\n",e,it,ac,cur,bv);fflush(stdout);} } it++;
   X=L; int n=X.size(),lo=n,hi=0;auto H=[&](int a){hi=max(hi,a);}; int reps=1+(r.n(2)==0)+(r.n(4)==0)+(r.n(8)==0); int foc=r.n(n); bool jf=!Jp.empty()&&r.n(2); if(jf)foc=max(0,min(n-1,Jp[r.n(Jp.size())]+r.n(5)-2));
   for(int q=0;q<reps;q++){ n=X.size(); int o=r.n(100); int i=q==0?(jf?foc:r.n(n)):r.n(3)?max(0,min(n-1,foc+r.n(31)-15)):r.n(n); if(!q)foc=i;
    if(BIG&&r.n(100)<BIG){ int w=r.n(3);
@@ -94,5 +97,5 @@ int main(int c,char**v){ loadMap(); {Rng z(77);for(auto&x:ZB)x=((uint64_t)z.u()<
   if(lo>=(int)X.size()&&X.size()==L.size())continue;
   double thr=T*log(r.f()+1e-12); double e=quick(S,X,lo,hi,thr); if(e>=cur+thr){ L.swap(X); double old=cur; cur=evalFrom(S,L,lo,true); if(cur<old+thr){ L.swap(X); cur=evalFrom(S,L,lo,true); continue; } ac++;
     if(ac%400==0){ vector<char> dn; evalFrom(S,L,0,true,&dn); vector<It> Y; for(int i=0;i<(int)L.size();i++)if(dn[i])Y.push_back(L[i]); L.swap(Y); cur=evalFrom(S,L,0,true); } 
-    if(cur>bv+1e-6){bv=cur;best=L;} } }
+    if(!pon&&cur>bv+1e-6){bv=cur;best=L;} } }
  double z=0; evalFrom(S,best,0,true,&done); vector<It> Y; for(int i=0;i<(int)best.size();i++)if(done[i])Y.push_back(best[i]); z=evalFrom(S,Y,0,true); printf("结果 分 %d 余 %d 跳 %d 缺 %d 值 %.1f it %ld\n",S.s.score,S.left(),S.s.jumps,S.s.miss,z,it); save(Y,v[2]); }
